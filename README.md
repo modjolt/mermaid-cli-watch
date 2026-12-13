@@ -8,26 +8,26 @@ In [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) **12.2.0**, `mmdc --
 
 ## Try this mod
 
-**Where it works** (ModJolt 0.4.0-rc.2, adding this mod as someone else's code):
+**Where it works** (ModJolt 0.4.0-rc.3, adding this mod as someone else's code):
 
 | System | This mod | How we know |
 |---|---|---|
-| macOS (Apple silicon) | Not supported in 0.4.0-rc.2 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
+| macOS (Apple silicon) | Supported, in ModJolt's Linux VM (opt-in) | Its checks drive a browser, which a Mac never starts for someone else's code. With ModJolt's Linux VM (install Lima with `brew install lima`, then run `modjolt vm setup` once: about 0.4 GB, about 3.5 minutes) the import verifies it there, after your approval on the Mac, and labels it VERIFIED (Linux VM on this Mac); verified this way by the maintainers on 2026-12-13. Without the VM the import stops after your approval. |
 | Linux | Verified | In a Debian 13 virtual machine by the maintainers: not on real hardware, not in a desktop session. |
 
 Build notes: Node.js 22. Builds the app before its checks.
 
-For Linux: paste this into Claude Code on a Linux machine. It was verified in the maintainers' Debian 13 virtual machine only, never on real hardware. On a Mac it stops after your approval (see above).
+Paste this into Claude Code on your Mac (after `brew install lima` and `modjolt vm setup`) or on Linux:
 
 ```text
-Give me mermaid-js/mermaid-cli with this exact mod: https://github.com/modjolt/mermaid-cli-watch/tree/30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8/watch and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.2 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 09773da947a08d640c4d4aff7e0b2ada770cc4765cc15750557ea306b13207db. Use a fresh copy of the mermaid-cli version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me mermaid-js/mermaid-cli with this exact mod: https://github.com/modjolt/mermaid-cli-watch/tree/30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8/watch and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.3 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 0157dd5af28eb511f6777d3ef3fb35b0e6e86d9928a8ddb3c059999b18410053. Use a fresh copy of the mermaid-cli version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8`); this page can change, the pinned files can't.
 
 **Before you paste it:**
 - Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
-- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), on Linux also bubblewrap and Chromium from the distribution (not a snap), and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), on Linux also bubblewrap and Chromium from the distribution (not a snap), on a Mac Lima for its Linux VM, and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
 - Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
 
 **What it does and doesn't do:** `mmdc -i in.mmd -o out.svg --watch` (or `-w`) renders once, keeps running, and renders again on every save, including editors that save by renaming. Saves are debounced. A syntax error prints the parse error and its pointer without a stack trace, the last good output stays, and the next good save renders again; Ctrl-C stops it. Checked against the real mmdc offline: in-place and rename saves each re-render (the SVG text is read back), a burst of 5 saves gives at most 2 renders, an error keeps it running and a fix recovers, PNG output works; a guard keeps 11 runs without --watch (svg, png, pdf, Markdown, stdin, errors) identical to stock. The jest suite, run separately, passes (2 new tests). It answers [mermaid-cli#930](https://github.com/mermaid-js/mermaid-cli/issues/930).
