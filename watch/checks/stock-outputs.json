@@ -1,0 +1,86 @@
+{
+  "app": "mermaid-cli 12.2.0",
+  "node": "v22.22.1",
+  "cases": {
+    "svg": {
+      "exit": 0,
+      "stdout": "Generating single mermaid chart",
+      "stderr": "",
+      "files": {
+        "out.svg": "1d144c3f2f711bb0"
+      }
+    },
+    "png": {
+      "exit": 0,
+      "stdout": "Generating single mermaid chart",
+      "stderr": "",
+      "files": {
+        "out.png": "bd8034aac0f26a5d"
+      }
+    },
+    "pdf": {
+      "exit": 0,
+      "stdout": "Generating single mermaid chart",
+      "stderr": "",
+      "files": {
+        "out.pdf": "2e2bc4426b8dcb90"
+      }
+    },
+    "default-output": {
+      "exit": 0,
+      "stdout": "Generating single mermaid chart",
+      "stderr": "",
+      "files": {
+        "flow.mmd.svg": "1d144c3f2f711bb0"
+      }
+    },
+    "svg-config-bg-quiet": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "files": {
+        "out.svg": "23a017a2e5844d8b"
+      }
+    },
+    "markdown": {
+      "exit": 0,
+      "stdout": " ✅ ./out-1.svg\n ✅ ./out-2.svg\n ✅ <DIR>/out.md\nFound 2 mermaid charts in Markdown input",
+      "stderr": "",
+      "files": {
+        "out-1.svg": "f080ef85b7bbe002",
+        "out-2.svg": "3d55296cf57ce898",
+        "out.md": "6a51591e6c43f8e2"
+      }
+    },
+    "stdin-to-stdout": {
+      "exit": 0,
+      "stdout": "1d144c3f2f711bb0",
+      "stderr": "",
+      "files": {}
+    },
+    "syntax-error": {
+      "exit": 1,
+      "stdout": "Generating single mermaid chart",
+      "stderr": "Error: Parse error on line 4:\n...art LR  Alpha -->\n--------------------^\nExpecting 'AMP', 'COLON', 'PIPE', 'TESTSTR', 'DOWN', 'DEFAULT', 'NUM', 'COMMA', 'NODE_STRING', 'BRKT', 'MINUS', 'MULT', 'UNICODE_TEXT', got 'EOF'",
+      "files": {}
+    },
+    "missing-input": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Input file \"<DIR>/nope.mmd\" doesn't exist",
+      "files": {}
+    },
+    "bad-output-ext": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "error: option '-o, --output <output>' argument '<DIR>/out.gif' is invalid. Output file must be either md, svg, png, or pdf.",
+      "files": {}
+    },
+    "version": {
+      "exit": 0,
+      "stdout": "12.2.0",
+      "stderr": "",
+      "files": {}
+    }
+  }
+}

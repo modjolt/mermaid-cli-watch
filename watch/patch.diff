@@ -1,0 +1,255 @@
+diff --git a/README.md b/README.md
+index eadb046649dec95aeaa7ae5ad6fcdb2d9827799b..8aba934a00e88296376c377451b23241c2211e7f 100644
+--- a/README.md
++++ b/README.md
+@@ -147,6 +147,17 @@ cat << EOF  | mmdc --input -
+ EOF
+ ```
+ 
++### Render again on every save
++
++Use `--watch` (`-w`) to keep `mmdc` running: it renders the input file once,
++then again every time you save it, so an image viewer or Markdown preview that
++reloads the output works as a live preview. A syntax error is printed and
++`mmdc` keeps watching; press Ctrl-C to stop.
++
++```sh
++mmdc -i input.mmd -o output.svg --watch
++```
++
+ ### See All Available Options
+ 
+ ```sh
+diff --git a/src-test/test.js b/src-test/test.js
+index 95369cc6e7fd01498ccad720dbd95bf7367cc034..9ddc411332a4837c9b4e9f23f9840369ffbc7840 100644
+--- a/src-test/test.js
++++ b/src-test/test.js
+@@ -598,6 +598,53 @@ describe("mermaid-cli", () => {
+     },
+     timeout,
+   );
++
++  test(
++    "should render again when the input changes with --watch",
++    async () => {
++      const input = join(out, "watch.mmd");
++      const output = join(out, "watch.svg");
++      await fs.rm(output, { force: true });
++      await fs.writeFile(input, "graph TD\n  WatchFirst --> WatchTwo\n");
++      const child = execFile("node", [
++        "src/cli.js",
++        "-i",
++        input,
++        "-o",
++        output,
++        "--watch",
++      ]);
++      const exited = new Promise((resolve) => child.on("exit", resolve));
++      /** @param {string} text - Text the output must contain. */
++      const waitForOutput = async (text) => {
++        for (let i = 0; i < 200; i++) {
++          const svg = await fs.readFile(output, "utf8").catch(() => "");
++          if (svg.includes(text)) {
++            return;
++          }
++          await new Promise((resolve) => setTimeout(resolve, 100));
++        }
++        throw new Error(`${output} never contained ${text}`);
++      };
++      try {
++        await waitForOutput("WatchFirst");
++        await fs.writeFile(input, "graph TD\n  WatchChanged --> WatchTwo\n");
++        await waitForOutput("WatchChanged");
++        // still running, until Ctrl-C
++        expect(child.exitCode).toBeNull();
++      } finally {
++        child.kill("SIGINT");
++      }
++      expect(await exited).toBe(130);
++    },
++    timeout,
++  );
++
++  test("should refuse --watch without an input file", async () => {
++    await expect(
++      promisify(execFile)("node", ["src/cli.js", "--watch"]),
++    ).rejects.toThrow("--watch needs an input file");
++  });
+ });
+ 
+ describe("NodeJS API (import ... from '@mermaid-js/mermaid-cli')", () => {
+diff --git a/src/index.js b/src/index.js
+index c9d764722452a36626b7a8a09c3939e185ae70d6..a3edfc4784b7ad757419482aeff689dd292faee6 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -284,6 +284,10 @@ async function cli() {
+       ]),
+     )
+     .option("-q, --quiet", "Suppress log output")
++    .option(
++      "-w, --watch",
++      "Watch the input file and render it again every time it changes. Keeps running until stopped with Ctrl-C.",
++    )
+     .option(
+       "-p --puppeteerConfigFile <puppeteerConfigFile>",
+       "JSON configuration file for puppeteer.",
+@@ -395,8 +399,13 @@ async function cli() {
+     iconPacksNamesAndUrls,
+     artefacts,
+     jobs,
++    watch,
+   } = options;
+ 
++  if (watch && (!input || input === "-")) {
++    error("--watch needs an input file: use it together with `-i <input>`");
++  }
++
+   // check input file
+   if (!input) {
+     warn(
+@@ -445,6 +454,10 @@ async function cli() {
+     }
+   }
+ 
++  if (watch && output === "/dev/stdout") {
++    error("--watch can't write to stdout: use `-o <output>` with a file");
++  }
++
+   const outputDir = path.dirname(output);
+   if (output !== "/dev/stdout" && !fs.existsSync(outputDir)) {
+     error(`Output directory "${outputDir}/" doesn't exist`);
+@@ -491,7 +504,8 @@ async function cli() {
+     });
+   }
+ 
+-  await run(input, output, {
++  /** @type {Parameters<typeof run>[2]} */
++  const runOptions = {
+     puppeteerConfig,
+     quiet,
+     outputFormat,
+@@ -515,7 +529,124 @@ async function cli() {
+       },
+     },
+     artefacts,
++  };
++
++  if (watch) {
++    await watchAndRun(/** @type {string} */ (input), output, runOptions);
++  } else {
++    await run(input, output, runOptions);
++  }
++}
++
++/** How long to wait after the last change before rendering, so one save renders once. */
++const WATCH_DEBOUNCE_MS = 100;
++
++/**
++ * Renders `input` with {@link run}, then renders it again every time the file
++ * changes, until the process gets SIGINT (Ctrl-C) or SIGTERM.
++ *
++ * A failed render (e.g. a syntax error) is reported, and watching goes on.
++ * The browser is started once and reused for every render.
++ *
++ * @param {string} input - Path to the input file to watch.
++ * @param {Parameters<typeof run>[1]} output - Path to the output file.
++ * @param {Parameters<typeof run>[2]} [opts] - Options for {@link run}.
++ */
++async function watchAndRun(input, output, opts = {}) {
++  const { puppeteerConfig = {}, quiet = false } = opts;
++  /** @param {string} message - The message to maybe log. */
++  const info = (message) => {
++    if (!quiet) {
++      console.info(message);
++    }
++  };
++  const inputPath = path.resolve(input);
++  const inputName = path.basename(inputPath);
++
++  /** @type {import("puppeteer").Browser | undefined} */
++  let browser;
++  let rendering = false;
++  let renderAgain = false;
++  let stopped = false;
++  /** @type {string | undefined} The input file as it was last rendered */
++  let renderedStat;
++  /** @type {NodeJS.Timeout | undefined} */
++  let timer;
++
++  const statOf = () => {
++    try {
++      const { mtimeMs, size, ino } = fs.statSync(inputPath);
++      return `${mtimeMs}:${size}:${ino}`;
++    } catch {
++      return undefined;
++    }
++  };
++
++  const render = async () => {
++    if (rendering) {
++      renderAgain = true;
++      return;
++    }
++    rendering = true;
++    do {
++      renderAgain = false;
++      renderedStat = statOf();
++      try {
++        if (!browser?.connected) {
++          browser = await puppeteer.launch(puppeteerConfig);
++        }
++        await run(input, output, { ...opts, browser });
++        info(
++          chalk.green(` ✅ ${output}`) +
++            ` (${new Date().toLocaleTimeString()}), watching ${input} for changes. Press Ctrl-C to stop.`,
++        );
++      } catch (exception) {
++        const message =
++          exception instanceof Error ? exception.message : `${exception}`;
++        // The same error comes back on every bad save: show the message
++        // (e.g. a parse error with its pointer), not the browser's stack frames.
++        const lines = message
++          .split("\n")
++          .filter(
++            (line) => !/^\s*\S+ \((?:https?|file):\/\/[^)]*\)$/.test(line),
++          );
++        console.error(chalk.red(`\n${lines.join("\n").trim()}\n`));
++        info(`Watching ${input} for changes. Press Ctrl-C to stop.`);
++      }
++    } while (renderAgain && !stopped);
++    rendering = false;
++  };
++
++  // Watch the folder, not the file: many editors save by writing a new file
++  // and renaming it over the old one, which ends a watch on the file itself.
++  const watcher = fs.watch(path.dirname(inputPath), (_event, filename) => {
++    if (stopped || (filename !== null && filename !== inputName)) {
++      return;
++    }
++    clearTimeout(timer);
++    timer = setTimeout(() => {
++      const stat = statOf();
++      if (stat !== undefined && stat !== renderedStat) {
++        render();
++      }
++    }, WATCH_DEBOUNCE_MS);
+   });
++
++  /** @param {NodeJS.Signals} signal - The signal that stops watching. */
++  const stop = async (signal) => {
++    if (stopped) {
++      return;
++    }
++    stopped = true;
++    clearTimeout(timer);
++    watcher.close();
++    await browser?.close().catch(() => {});
++    process.exit(signal === "SIGINT" ? 130 : 143);
++  };
++  process.once("SIGINT", stop);
++  process.once("SIGTERM", stop);
++
++  await render();
+ }
+ 
+ /**

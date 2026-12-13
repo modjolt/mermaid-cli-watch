@@ -1,0 +1,78 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.3.0-rc.23",
+  "id": "watch",
+  "title": "mmdc --watch: render the diagram again every time you save it",
+  "author": "ModJolt",
+  "app": "mermaid-js/mermaid-cli",
+  "upstream": "https://github.com/mermaid-js/mermaid-cli.git",
+  "base": {
+    "ref": "12.2.0",
+    "sha": "a5372aa93ff4effdc7fe9d91c3371f980c15346e"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "watch-rerenders",
+      "run": "node \"$MODJOLT_CHECKS/watch.mjs\" proof"
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "node \"$MODJOLT_CHECKS/watch.mjs\" unchanged"
+    },
+    {
+      "name": "concise-error",
+      "run": "node \"$MODJOLT_CHECKS/watch.mjs\" concise"
+    }
+  ],
+  "files": [
+    "README.md",
+    "src-test/test.js",
+    "src/index.js"
+  ],
+  "checkChanges": [
+    {
+      "at": "2026-12-13T10:12:29.365Z",
+      "reason": "added a new mode 'concise' (for the new check concise-error) to watch.mjs; the proof and unchanged modes and their assertions are unchanged",
+      "files": [
+        "checks/watch.mjs changed"
+      ]
+    },
+    {
+      "at": "2026-12-13T10:18:49.277Z",
+      "reason": "watch.mjs leftover-browser fallback: a browser pid that answers EPERM (alive, in another sandbox) now counts as still running instead of gone; no assertion relaxed",
+      "files": [
+        "checks/watch.mjs changed"
+      ]
+    }
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "watch-rerenders",
+      "concise-error"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "12.2.0",
+      "commit": "a5372aa93ff4effdc7fe9d91c3371f980c15346e",
+      "os": "darwin-arm64",
+      "node": "22.22.1",
+      "date": "2026-12-13"
+    }
+  },
+  "setup": {
+    "install": "npm ci",
+    "test": "NODE_OPTIONS=--experimental-vm-modules node_modules/.bin/jest --ci src/",
+    "hints": [],
+    "run": "cd \"$OLDPWD\" && node \"$MODJOLT_T/src/cli.js\"",
+    "build": "node_modules/.bin/vite build"
+  },
+  "hash": "e0c34be2b7b965f11fd558330930c48a8a92abdf38da123e6e6dc24bcfe7e9c4"
+}
