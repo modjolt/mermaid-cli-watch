@@ -8,17 +8,26 @@ In [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) **12.2.0**, `mmdc --
 
 ## Try this mod
 
-Paste this into Claude Code on your Mac:
+**Where it works** (ModJolt 0.4.0-rc.1, adding this mod as someone else's code):
+
+| System | This mod | How we know |
+|---|---|---|
+| macOS (Apple silicon) | Not supported in 0.4.0-rc.1 | Its checks drive a browser, and on macOS ModJolt starts no browser for someone else's code. After your approval the import stops with the reason; `modjolt abort` leaves the mod out. |
+| Linux | Not yet verified | This mod's checks have not been run on Linux yet. |
+
+Build notes: Node.js 22. Builds the app before its checks.
+
+For Linux: paste this into Claude Code on a Linux machine. This mod is not yet verified on Linux; browser checks of someone else's mods are verified there only in the maintainers' virtual machines, never on real hardware. On a Mac it stops after your approval (see above).
 
 ```text
-Give me mermaid-js/mermaid-cli with this exact mod: https://github.com/modjolt/mermaid-cli-watch/tree/30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8/watch and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.3.0-rc.23 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is d61b5f0a4ea73868d3a0e43f57cf1e1f7023357aa31bf9c51152476cabd07a4c. Use a fresh copy of the mermaid-cli version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
+Give me mermaid-js/mermaid-cli with this exact mod: https://github.com/modjolt/mermaid-cli-watch/tree/30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8/watch and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.1 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is ce634a1ccf8fe24f611f7719ccd7f0e2aaa92688e7106f193592376042c61cb3. Use a fresh copy of the mermaid-cli version the mod names. Show me what the mods change and stop for my own approval before any third-party code runs. Then open the working app. Stop if any verification fails.
 ```
 
 This link is pinned to one exact version (commit `30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8`); this page can change, the pinned files can't.
 
 **Before you paste it:**
 - Check that the ModJolt link in it really is `github.com/modjolt/modjolt`. An attestation shows the file came from that release; it doesn't make the code safe.
-- It needs Claude Code on an Apple-silicon Mac, Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), Google Chrome and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
+- It needs Claude Code on macOS (Apple silicon) or Linux ([see PLATFORMS](https://github.com/modjolt/modjolt/blob/main/docs/PLATFORMS.md)), Node.js 22, git, the GitHub CLI (`gh`) signed in to any GitHub account (to verify the release), on Linux also bubblewrap and Chromium from the distribution (not a snap), and a few GB free ([full list](https://github.com/modjolt/modjolt/blob/main/docs/QUICKSTART.md)).
 - Use a test setup: the customised app runs with your own rights, and undo restores code, not data.
 
 **What it does and doesn't do:** `mmdc -i in.mmd -o out.svg --watch` (or `-w`) renders once, keeps running, and renders again on every save, including editors that save by renaming. Saves are debounced. A syntax error prints the parse error and its pointer without a stack trace, the last good output stays, and the next good save renders again; Ctrl-C stops it. Checked against the real mmdc offline: in-place and rename saves each re-render (the SVG text is read back), a burst of 5 saves gives at most 2 renders, an error keeps it running and a fix recovers, PNG output works; a guard keeps 11 runs without --watch (svg, png, pdf, Markdown, stdin, errors) identical to stock. The jest suite, run separately, passes (2 new tests). It answers [mermaid-cli#930](https://github.com/mermaid-js/mermaid-cli/issues/930).
