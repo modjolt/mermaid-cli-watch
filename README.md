@@ -36,7 +36,7 @@ This link is pinned to one exact version (commit `30fef55bbd8464fbe3ca3b7dc6e8c4
 
 **[What it changes, its checks and evidence →](watch/README.md)** · **Did it work for you? [Tell us](https://github.com/modjolt/modjolt/issues/new?template=it-worked.yml&title=Worked%3A%20modjolt/mermaid-cli-watch%20on%20%3Csystem%3E)** (two minutes, optional) · Problems with this mod: open an issue here (no tokens, private URLs or credentials). ModJolt itself: [its repository](https://github.com/modjolt/modjolt).
 
-Made with [ModJolt](https://github.com/modjolt/modjolt): *Don't rebuild it. Make it yours.* Independent mod, not endorsed by the mermaid-cli project; the code change follows mermaid-cli's MIT licence ([UPSTREAM-LICENSE](watch/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
+Made with [ModJolt](https://github.com/modjolt/modjolt), vibe modding: *Make the feature. Keep the change. Share the feature, not the fork.* Independent mod, not endorsed by the mermaid-cli project; the code change follows mermaid-cli's MIT licence ([UPSTREAM-LICENSE](watch/UPSTREAM-LICENSE)); this repository's own files (checks, docs) are MIT ([LICENSE](LICENSE)).
 
 ---
 
