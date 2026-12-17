@@ -5,7 +5,7 @@
 
 **Official ModJolt mod.** Not endorsed by the mermaid-cli project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. The checks ran in a Debian virtual machine, not on hardware.
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 ![Terminal: mmdc --watch renders diagram.svg again after the input file is saved](images/after-save.png)
 
@@ -40,7 +40,7 @@ Nothing from the mod runs until you approve it in your own terminal. The link is
 | | Application runtime | Check record |
 |---|---|---|
 | macOS | Native. Installed, built and the feature tried on a Mac, 2026-12-15, with ModJolt 0.4.0-rc.6. | Its checks need a browser and do not run on a Mac when you add the mod. See Linux. |
-| Linux | The app runs on Linux. | Debian 13 virtual machine, not hardware. Date not recorded. Code: mermaid-cli 12.2.0, mod tree `30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8`. Evidence: `watch/images/after-save.png` in that tree. Checks: `watch-rerenders`, `concise-error` and `stock-unchanged`. |
+| Linux | The app runs on Linux. | Debian 13 virtual machine. Code: mermaid-cli 12.2.0, mod tree `30fef55bbd8464fbe3ca3b7dc6e8c49819121fe8`. Evidence: `watch/images/after-save.png` in that tree. Checks: `watch-rerenders`, `concise-error` and `stock-unchanged`. |
 
 Checked with Node.js 22. Builds the app before its checks. It draws with a browser and the isolated install downloads none, so on a Mac start it with your own: `PUPPETEER_EXECUTABLE_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`.
 
