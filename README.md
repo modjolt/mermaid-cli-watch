@@ -11,6 +11,8 @@
 
 In [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) **12.2.0**, `mmdc --watch` re-renders the output every time the input file is saved.
 
+**Asked for in** [mermaid-cli #930](https://github.com/mermaid-js/mermaid-cli/issues/930) ([our answer](https://github.com/mermaid-js/mermaid-cli/issues/930#issuecomment-7670475343)), [mermaid-cli #1011](https://github.com/mermaid-js/mermaid-cli/issues/1011).
+
 ## Install
 
 **1.** Once, in Claude Code:
