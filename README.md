@@ -5,8 +5,6 @@
 
 **Official ModJolt mod.** Not endorsed by the mermaid-cli project.
 
-**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
-
 ![Terminal: mmdc --watch renders diagram.svg again after the input file is saved](images/after-save.png)
 
 In [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) **12.2.0**, `mmdc --watch` re-renders the output every time the input file is saved.
@@ -14,6 +12,8 @@ In [mermaid-cli](https://github.com/mermaid-js/mermaid-cli) **12.2.0**, `mmdc --
 **Asked for in** [mermaid-cli #930](https://github.com/mermaid-js/mermaid-cli/issues/930) ([our answer](https://github.com/mermaid-js/mermaid-cli/issues/930#issuecomment-7670475343)), [mermaid-cli #1011](https://github.com/mermaid-js/mermaid-cli/issues/1011).
 
 ## Install
+
+**Runs on macOS.** Its checks need a browser, so they do not run on a Mac: ModJolt adds the mod and marks it NOT CHECKED ON THIS MAC. It also runs on Linux. Checked on Debian, in a virtual machine.
 
 **1.** Once, in Claude Code:
 
